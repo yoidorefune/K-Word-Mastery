@@ -28,7 +28,7 @@ function HistoryPageSkeleton() {
 
 export default function HistoryPage() {
     return (
-        <main>
+        <main className="flex justify-center items-center min-h-screen">
             <ClientOnly fallback={<HistoryPageSkeleton />}>
                 <HistoryClient />
             </ClientOnly>

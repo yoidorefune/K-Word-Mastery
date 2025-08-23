@@ -24,6 +24,7 @@ export function ResultClient() {
   const percentage = useMemo(() => (total > 0 ? (score / total) * 100 : 0), [score, total]);
 
   useEffect(() => {
+    // This effect runs only on the client, after hydration
     const newResult: ScoreRecord = {
       id: new Date().toISOString() + Math.random(),
       date: format(new Date(), "yyyy/MM/dd HH:mm"),
@@ -32,18 +33,18 @@ export function ResultClient() {
       total: total,
       passed: passed,
     };
-
+    
     setResults(prevResults => {
-      if (!prevResults.find(r => r.id === newResult.id)) {
-          return [newResult, ...prevResults];
+      if (prevResults.find(r => r.date === newResult.date && r.score === newResult.score)) {
+        return prevResults;
       }
-      return prevResults;
+      return [newResult, ...prevResults];
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [score, total, week, passed]); // Note: setResults is stable and doesn't need to be in deps
 
   const handleRetry = () => {
-    window.location.href = `/quiz?week=${week}`;
+    router.push(`/quiz?week=${week}`);
   };
 
   return (
