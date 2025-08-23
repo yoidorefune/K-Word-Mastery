@@ -17,7 +17,7 @@ export function ResultClient() {
   const total = parseInt(searchParams.get('total') || '40', 10);
   const week = searchParams.get('week') || 'unknown';
 
-  const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
+  const [, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
   const [isMounted, setIsMounted] = useState(false);
 
   const passed = useMemo(() => score >= 32, [score]);
@@ -30,17 +30,20 @@ export function ResultClient() {
   useEffect(() => {
     if (isMounted) {
       const newResult: ScoreRecord = {
-      id: new Date().toISOString(),
-      date: format(new Date(), "yyyy/MM/dd HH:mm"),
-      week: week,
-      score: score,
-      total: total,
-      passed: passed,
+        id: new Date().toISOString(),
+        date: format(new Date(), "yyyy/MM/dd HH:mm"),
+        week: week,
+        score: score,
+        total: total,
+        passed: passed,
       };
-      // Prevent duplicate entries on page refresh
-      if (!results.some(r => r.id === newResult.id)) {
-        setResults(prevResults => [newResult, ...prevResults]);
-      }
+
+      setResults(prevResults => {
+        if (!prevResults.some(r => r.id === newResult.id)) {
+          return [newResult, ...prevResults];
+        }
+        return prevResults;
+      });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMounted]);
@@ -50,7 +53,7 @@ export function ResultClient() {
   };
   
   if (!isMounted) {
-    return null; // or a loading skeleton
+    return null; // Render nothing on the server and initial client render to prevent hydration mismatch.
   }
 
   return (
