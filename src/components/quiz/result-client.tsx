@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Award, Frown, ChevronsRight, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { format } from 'date-fns';
 import Link from 'next/link';
 
 export function ResultClient() {
+  const router = useRouter();
   const searchParams = useSearchParams();
 
   const score = parseInt(searchParams.get('score') || '0', 10);
@@ -30,7 +31,7 @@ export function ResultClient() {
   useEffect(() => {
     if (isMounted) {
       const newResult: ScoreRecord = {
-        id: new Date().toISOString(),
+        id: new Date().toISOString() + Math.random(), // Add random number to ensure unique ID
         date: format(new Date(), "yyyy/MM/dd HH:mm"),
         week: week,
         score: score,
@@ -39,17 +40,16 @@ export function ResultClient() {
       };
 
       setResults(prevResults => {
-        if (!prevResults.some(r => r.id === newResult.id)) {
-          return [newResult, ...prevResults];
+        if (!prevResults.find(r => r.id === newResult.id)) {
+           return [newResult, ...prevResults];
         }
         return prevResults;
       });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMounted]);
+  }, [isMounted, passed, score, setResults, total, week]);
 
   const handleRetry = () => {
-    window.location.href = `/quiz?week=${week}`;
+    router.push(`/quiz?week=${week}`);
   };
   
   if (!isMounted) {
