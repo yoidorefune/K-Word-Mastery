@@ -18,7 +18,7 @@ export function ResultClient() {
   const total = parseInt(searchParams.get('total') || '40', 10);
   const week = searchParams.get('week') || 'unknown';
 
-  const [, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
+  const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
   const [isMounted, setIsMounted] = useState(false);
 
   const passed = useMemo(() => score >= 32, [score]);
@@ -31,7 +31,7 @@ export function ResultClient() {
   useEffect(() => {
     if (isMounted) {
       const newResult: ScoreRecord = {
-        id: new Date().toISOString() + Math.random(), // Add random number to ensure unique ID
+        id: new Date().toISOString() + Math.random(),
         date: format(new Date(), "yyyy/MM/dd HH:mm"),
         week: week,
         score: score,
@@ -49,11 +49,11 @@ export function ResultClient() {
   }, [isMounted, passed, score, setResults, total, week]);
 
   const handleRetry = () => {
-    router.push(`/quiz?week=${week}`);
+    window.location.href = `/quiz?week=${week}`;
   };
   
   if (!isMounted) {
-    return null; // Render nothing on the server and initial client render to prevent hydration mismatch.
+    return null;
   }
 
   return (
