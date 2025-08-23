@@ -29,18 +29,25 @@ export function ResultClient() {
 
   useEffect(() => {
     if (isMounted) {
-        const newResult: ScoreRecord = {
-        id: new Date().toISOString(),
-        date: format(new Date(), "yyyy/MM/dd HH:mm"),
-        week: week,
-        score: score,
-        total: total,
-        passed: passed,
-        };
+      const newResult: ScoreRecord = {
+      id: new Date().toISOString(),
+      date: format(new Date(), "yyyy/MM/dd HH:mm"),
+      week: week,
+      score: score,
+      total: total,
+      passed: passed,
+      };
+      // Prevent duplicate entries
+      if (!results.some(r => r.id === newResult.id)) {
         setResults(prevResults => [newResult, ...prevResults]);
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMounted]);
+  }, [isMounted, passed, score, week, total]);
+
+  if (!isMounted) {
+    return null; // or a loading skeleton
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen">
