@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { ScoreRecord } from '@/lib/types';
 import { format } from 'date-fns';
+import Link from 'next/link';
 
 export function ResultClient() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export function ResultClient() {
       }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isMounted, passed, score, week, total]);
+  }, [isMounted]);
 
   if (!isMounted) {
     return null; // or a loading skeleton
@@ -75,9 +76,11 @@ export function ResultClient() {
           <Button size="lg" className="w-full" onClick={() => router.push(`/quiz?week=${week}`)}>
             もう一度挑戦する <ChevronsRight className="ml-2 h-5 w-5" />
           </Button>
-          <Button variant="outline" className="w-full" onClick={() => router.push('/')}>
-            <Home className="mr-2 h-5 w-5" />
-            メインメニューに戻る
+          <Button asChild variant="outline" className="w-full">
+            <Link href="/">
+              <Home className="mr-2 h-5 w-5" />
+              メインメニューに戻る
+            </Link>
           </Button>
         </CardFooter>
       </Card>

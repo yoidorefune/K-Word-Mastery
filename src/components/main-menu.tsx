@@ -46,18 +46,9 @@ export function MainMenu() {
               className="grid grid-cols-2 gap-4"
             >
               {weeks.map((week) => (
-                <div key={week.id}>
-                  <RadioGroupItem
-                    value={week.id}
-                    id={week.id}
-                    className="sr-only"
-                  />
-                  <Label
-                    htmlFor={week.id}
-                    className="flex items-center justify-center rounded-md border-2 border-muted bg-popover p-4 font-semibold hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors [&:has([data-state=checked])]:border-primary [&:has([data-state=checked])]:bg-primary [&:has([data-state=checked])]:text-primary-foreground"
-                  >
-                    {week.label}
-                  </Label>
+                <div key={week.id} className="flex items-center">
+                   <RadioGroupItem value={week.id} id={week.id} />
+                   <Label htmlFor={week.id} className="ml-2 cursor-pointer">{week.label}</Label>
                 </div>
               ))}
             </RadioGroup>
