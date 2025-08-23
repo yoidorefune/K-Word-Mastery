@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Home, Trash2, Trophy, ShieldX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -28,7 +29,6 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { ScoreRecord } from '@/lib/types';
 
 export function HistoryClient() {
-  const router = useRouter();
   const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
 
   const handleClearHistory = () => {
@@ -95,9 +95,11 @@ export function HistoryClient() {
           )}
         </CardContent>
         <CardFooter className="flex justify-between">
-           <Button variant="outline" onClick={() => router.push('/')}>
-              <Home className="mr-2 h-4 w-4" />
-              メインメニューに戻る
+           <Button asChild variant="outline">
+             <Link href="/">
+                <Home className="mr-2 h-4 w-4" />
+                メインメニューに戻る
+              </Link>
           </Button>
           {results.length > 0 && (
             <AlertDialog>
