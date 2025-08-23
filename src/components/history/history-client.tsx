@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Home, Trash2, Trophy, ShieldX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
