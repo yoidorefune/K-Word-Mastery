@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Award, Frown, ChevronsRight, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,22 +18,29 @@ export function ResultClient() {
   const week = searchParams.get('week') || 'unknown';
 
   const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
+  const [isMounted, setIsMounted] = useState(false);
 
   const passed = useMemo(() => score >= 32, [score]);
   const percentage = useMemo(() => (total > 0 ? (score / total) * 100 : 0), [score, total]);
 
   useEffect(() => {
-    const newResult: ScoreRecord = {
-      id: new Date().toISOString(),
-      date: format(new Date(), "yyyy/MM/dd HH:mm"),
-      week: week,
-      score: score,
-      total: total,
-      passed: passed,
-    };
-    setResults(prevResults => [newResult, ...prevResults]);
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (isMounted) {
+        const newResult: ScoreRecord = {
+        id: new Date().toISOString(),
+        date: format(new Date(), "yyyy/MM/dd HH:mm"),
+        week: week,
+        score: score,
+        total: total,
+        passed: passed,
+        };
+        setResults(prevResults => [newResult, ...prevResults]);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Run only once on mount
+  }, [isMounted]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">
