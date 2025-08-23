@@ -1,5 +1,5 @@
 import { HistoryClient } from "@/components/history/history-client";
-import { Suspense } from "react";
+import { ClientOnly } from "@/components/client-only";
 
 function HistoryPageSkeleton() {
     return <div className="container mx-auto py-8">Loading...</div>
@@ -8,9 +8,9 @@ function HistoryPageSkeleton() {
 export default function HistoryPage() {
     return (
         <main>
-            <Suspense fallback={<HistoryPageSkeleton />}>
+            <ClientOnly fallback={<HistoryPageSkeleton />}>
                 <HistoryClient />
-            </Suspense>
+            </ClientOnly>
         </main>
     );
 }

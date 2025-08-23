@@ -1,7 +1,7 @@
-import { Suspense } from 'react';
 import { ResultClient } from '@/components/quiz/result-client';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ClientOnly } from '@/components/client-only';
 
 function ResultPageSkeleton() {
   return (
@@ -29,9 +29,9 @@ function ResultPageSkeleton() {
 export default function ResultPage() {
   return (
     <main>
-      <Suspense fallback={<ResultPageSkeleton />}>
-        <ResultClient />
-      </Suspense>
+       <ClientOnly fallback={<ResultPageSkeleton/>}>
+          <ResultClient />
+       </ClientOnly>
     </main>
   );
 }
