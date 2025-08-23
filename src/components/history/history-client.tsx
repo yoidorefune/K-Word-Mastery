@@ -26,9 +26,11 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { ScoreRecord } from '@/lib/types';
+import { useRouter } from 'next/navigation';
 
 export function HistoryClient() {
   const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
+  const router = useRouter();
 
   const handleClearHistory = () => {
     setResults([]);
