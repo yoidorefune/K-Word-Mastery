@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Award, Frown, ChevronsRight, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,7 +11,6 @@ import { format } from 'date-fns';
 import Link from 'next/link';
 
 export function ResultClient() {
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const score = parseInt(searchParams.get('score') || '0', 10);
@@ -38,7 +37,7 @@ export function ResultClient() {
       total: total,
       passed: passed,
       };
-      // Prevent duplicate entries
+      // Prevent duplicate entries on page refresh
       if (!results.some(r => r.id === newResult.id)) {
         setResults(prevResults => [newResult, ...prevResults]);
       }
@@ -46,12 +45,16 @@ export function ResultClient() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isMounted]);
 
+  const handleRetry = () => {
+    window.location.href = `/quiz?week=${week}`;
+  };
+  
   if (!isMounted) {
     return null; // or a loading skeleton
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md text-center shadow-2xl">
         <CardHeader>
           <div className={`mx-auto h-20 w-20 rounded-full flex items-center justify-center ${passed ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
@@ -73,7 +76,7 @@ export function ResultClient() {
           <p className="text-muted-foreground">正解率: {percentage.toFixed(1)}%</p>
         </CardContent>
         <CardFooter className="flex-col gap-3">
-          <Button size="lg" className="w-full" onClick={() => router.push(`/quiz?week=${week}`)}>
+          <Button size="lg" className="w-full" onClick={handleRetry}>
             もう一度挑戦する <ChevronsRight className="ml-2 h-5 w-5" />
           </Button>
           <Button asChild variant="outline" className="w-full">
