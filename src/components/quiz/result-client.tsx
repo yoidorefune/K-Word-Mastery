@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Award, Frown, ChevronsRight, Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -35,13 +35,14 @@ export function ResultClient() {
     };
     
     setResults(prevResults => {
-      if (prevResults.find(r => r.date === newResult.date && r.score === newResult.score)) {
+      // Avoid adding duplicate results
+      if (prevResults.some(r => r.date === newResult.date && r.score === newResult.score)) {
         return prevResults;
       }
       return [newResult, ...prevResults];
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [score, total, week, passed]); // Note: setResults is stable and doesn't need to be in deps
+  }, [score, total, week, passed]);
 
   const handleRetry = () => {
     router.push(`/quiz?week=${week}`);
