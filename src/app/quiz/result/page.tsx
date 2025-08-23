@@ -5,7 +5,7 @@ import { ClientOnly } from '@/components/client-only';
 
 function ResultPageSkeleton() {
   return (
-    <div className="flex items-center justify-center min-h-screen">
+    <div className="flex items-center justify-center min-h-screen p-4">
       <Card className="w-full max-w-md text-center">
         <CardHeader>
           <Skeleton className="mx-auto h-20 w-20 rounded-full" />
