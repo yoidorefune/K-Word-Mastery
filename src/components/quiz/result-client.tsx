@@ -19,42 +19,32 @@ export function ResultClient() {
   const week = searchParams.get('week') || 'unknown';
 
   const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
-  const [isMounted, setIsMounted] = useState(false);
-
+  
   const passed = useMemo(() => score >= 32, [score]);
   const percentage = useMemo(() => (total > 0 ? (score / total) * 100 : 0), [score, total]);
 
   useEffect(() => {
-    setIsMounted(true);
+    const newResult: ScoreRecord = {
+      id: new Date().toISOString() + Math.random(),
+      date: format(new Date(), "yyyy/MM/dd HH:mm"),
+      week: week,
+      score: score,
+      total: total,
+      passed: passed,
+    };
+
+    setResults(prevResults => {
+      if (!prevResults.find(r => r.id === newResult.id)) {
+          return [newResult, ...prevResults];
+      }
+      return prevResults;
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (isMounted) {
-      const newResult: ScoreRecord = {
-        id: new Date().toISOString() + Math.random(),
-        date: format(new Date(), "yyyy/MM/dd HH:mm"),
-        week: week,
-        score: score,
-        total: total,
-        passed: passed,
-      };
-
-      setResults(prevResults => {
-        if (!prevResults.find(r => r.id === newResult.id)) {
-           return [newResult, ...prevResults];
-        }
-        return prevResults;
-      });
-    }
-  }, [isMounted, passed, score, setResults, total, week]);
 
   const handleRetry = () => {
     window.location.href = `/quiz?week=${week}`;
   };
-  
-  if (!isMounted) {
-    return null;
-  }
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
