@@ -115,13 +115,13 @@ export function QuizClient() {
   const isCorrect = selectedAnswer?.number === currentQuestion.correctAnswer.number;
 
   const getButtonClass = (option: KoreanWord) => {
-    if (!showFeedback) return "bg-card hover:bg-muted";
+    if (!showFeedback) return "bg-card hover:bg-muted text-card-foreground";
 
     const isSelected = selectedAnswer?.number === option.number;
     const isTheCorrectAnswer = option.number === currentQuestion.correctAnswer.number;
     
-    if (isTheCorrectAnswer) return "border-primary bg-primary/20 text-primary-foreground";
-    if (isSelected) return "border-destructive bg-destructive/20 text-destructive-foreground";
+    if (isTheCorrectAnswer) return "border-green-500 bg-green-500/20 text-green-800 dark:text-green-300";
+    if (isSelected) return "border-destructive bg-destructive/20 text-destructive";
     
     return "bg-card opacity-50";
   }

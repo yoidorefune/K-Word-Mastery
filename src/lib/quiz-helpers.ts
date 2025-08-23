@@ -1,11 +1,11 @@
-import type { KoreanWord, QuizQuestion, QuestionType } from './types';
+import type { KoreanWord, QuizQuestion } from './types';
 
 // Simple CSV parser
 function parseCSV(text: string): KoreanWord[] {
   const lines = text.trim().split('\n');
   const headers = lines[0].split(',').map(h => h.trim());
   
-  return lines.slice(1).map((line, index) => {
+  return lines.slice(1).map((line) => {
     const values = line.split(',');
     const entry: any = {};
     headers.forEach((header, i) => {
@@ -44,50 +44,53 @@ export function generateQuiz(allWords: KoreanWord[], week: string): QuizQuestion
       ? allWords
       : allWords.filter((word) => word.week === weekNumber);
 
-  if (filteredWords.length < 40) {
+  if (filteredWords.length < 5) {
     console.error("Not enough words for a full quiz.");
-    // In a real app, you might want to handle this more gracefully
-    // For now, we'll proceed, but it might fail if there aren't at least 5 words.
+    return [];
   }
   
   const shuffledQuizWords = shuffleArray(filteredWords).slice(0, 40);
+  const wordPoolForOptions = week === 'all' ? allWords : allWords.filter(w => w.week === weekNumber);
+
 
   const questions: QuizQuestion[] = [];
 
-  // 20 Korean to Japanese questions
-  const type1Words = shuffledQuizWords.slice(0, 20);
-  type1Words.forEach(correctWord => {
-    const options = [correctWord];
-    while (options.length < 5) {
-      const randomWord = filteredWords[Math.floor(Math.random() * filteredWords.length)];
+  const createQuestion = (word: KoreanWord, type: 'korean-to-japanese' | 'japanese-to-korean') => {
+    const options = [word];
+    const tempPool = shuffleArray(wordPoolForOptions);
+    for(const randomWord of tempPool) {
+      if (options.length >= 5) break;
       if (!options.some(opt => opt.number === randomWord.number)) {
         options.push(randomWord);
       }
     }
-    questions.push({
-      questionWord: correctWord,
-      type: 'korean-to-japanese',
+    // Fallback if not enough options are found (e.g. very small word list)
+    while (options.length < 5) {
+        const randomWord = wordPoolForOptions[Math.floor(Math.random() * wordPoolForOptions.length)];
+        if (!options.some(opt => opt.number === randomWord.number)) {
+            options.push(randomWord);
+        } else {
+            // If we are really unlucky and keep picking same words, just push any word to avoid infinite loop
+            options.push({...randomWord, number: randomWord.number - Math.random() });
+        }
+    }
+
+    return {
+      questionWord: word,
+      type,
       options: shuffleArray(options),
-      correctAnswer: correctWord
-    });
+      correctAnswer: word
+    };
+  }
+
+  // 20 Korean to Japanese questions
+  shuffledQuizWords.slice(0, 20).forEach(word => {
+    questions.push(createQuestion(word, 'korean-to-japanese'));
   });
 
   // 20 Japanese to Korean questions
-  const type2Words = shuffledQuizWords.slice(20, 40);
-  type2Words.forEach(correctWord => {
-    const options = [correctWord];
-     while (options.length < 5) {
-      const randomWord = filteredWords[Math.floor(Math.random() * filteredWords.length)];
-      if (!options.some(opt => opt.number === randomWord.number)) {
-        options.push(randomWord);
-      }
-    }
-    questions.push({
-      questionWord: correctWord,
-      type: 'japanese-to-korean',
-      options: shuffleArray(options),
-      correctAnswer: correctWord
-    });
+  shuffledQuizWords.slice(20, 40).forEach(word => {
+    questions.push(createQuestion(word, 'japanese-to-korean'));
   });
   
   return shuffleArray(questions);
