@@ -6,39 +6,58 @@ import { useState, useEffect, useCallback, Dispatch, SetStateAction } from 'reac
 // It ensures that the value is only read from local storage on the client-side
 // after the component has mounted, to avoid hydration mismatches.
 export function useLocalStorage<T>(key: string, initialValue: T): [T, Dispatch<SetStateAction<T>>] {
-  // We use a state to hold the value from local storage.
-  // We initialize it with the initialValue to ensure the first render on the server and client are the same.
-  const [storedValue, setStoredValue] = useState<T>(initialValue);
+  // Get from local storage then
+  // parse stored json or return initialValue
+  const readValue = useCallback((): T => {
+    // Prevent build errors from trying to access localStorage
+    if (typeof window === 'undefined') {
+      return initialValue;
+    }
 
-  // We use this effect to read the value from local storage only on the client side.
-  useEffect(() => {
     try {
-      // Accessing window.localStorage will only happen on the client.
       const item = window.localStorage.getItem(key);
-      // If a value exists in local storage, we parse it and update our state.
-      // Otherwise, we use the initial value.
-      if (item) {
-        setStoredValue(JSON.parse(item));
-      }
+      return item ? (JSON.parse(item) as T) : initialValue;
     } catch (error) {
-      // If there's an error (e.g., in private browsing mode), we log it and proceed with the initial value.
-      console.log("Error reading from localStorage", error);
+      console.warn(`Error reading localStorage key “${key}”:`, error);
+      return initialValue;
     }
-  }, [key]);
+  }, [initialValue, key]);
 
-  // This function allows updating the value.
-  const setValue: Dispatch<SetStateAction<T>> = useCallback((value) => {
-    try {
-      // We allow the value to be set directly or via a function, similar to useState's setter.
-      const valueToStore = value instanceof Function ? value(storedValue) : value;
-      // We update the state, which will cause the component to re-render.
-      setStoredValue(valueToStore);
-      // We also persist the new value to local storage.
-      window.localStorage.setItem(key, JSON.stringify(valueToStore));
-    } catch (error) {
-      console.log("Error writing to localStorage", error);
-    }
-  }, [key, storedValue]);
+  // State to store our value
+  // Pass initial state function to useState so logic is only executed once
+  const [storedValue, setStoredValue] = useState<T>(readValue);
+
+  // Return a wrapped version of useState's setter function that ...
+  // ... persists the new value to localStorage.
+  const setValue: Dispatch<SetStateAction<T>> = useCallback(
+    (value) => {
+      // Prevent build errors from trying to access localStorage
+      if (typeof window === 'undefined') {
+        console.warn(
+          `Tried setting localStorage key “${key}” even though environment is not a client`
+        );
+      }
+
+      try {
+        // Allow value to be a function so we have the same API as useState
+        const newValue = value instanceof Function ? value(storedValue) : value;
+        // Save to local storage
+        window.localStorage.setItem(key, JSON.stringify(newValue));
+        // Save state
+        setStoredValue(newValue);
+        
+      } catch (error) {
+        console.warn(`Error setting localStorage key “${key}”:`, error);
+      }
+    },
+    [key, storedValue]
+  );
+  
+  useEffect(() => {
+    setStoredValue(readValue());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   return [storedValue, setValue];
 }
