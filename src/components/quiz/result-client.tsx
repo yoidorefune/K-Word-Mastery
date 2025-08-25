@@ -24,12 +24,11 @@ export function ResultClient() {
   const percentage = useMemo(() => (total > 0 ? (score / total) * 100 : 0), [score, total]);
 
   useEffect(() => {
-    // Only run when all the necessary data is available.
-    if (score === undefined || total === undefined || !week || passed === undefined) {
-      return;
-    }
+    // This effect should run only once when the component mounts.
+    // The required values (score, total, week, passed) are available from the start
+    // because they are derived from URL search params or calculated from them.
     const newResult: ScoreRecord = {
-      id: new Date().toISOString() + Math.random(),
+      id: new Date().toISOString(), // Use a simpler unique ID
       date: format(new Date(), "yyyy/MM/dd HH:mm"),
       week: week,
       score: score,
@@ -37,13 +36,11 @@ export function ResultClient() {
       passed: passed,
     };
     
-    // Check if a result with the same random part of ID already exists to prevent duplicates on re-render.
-    // This is not foolproof but helps in many cases. A better approach would be a truly unique quiz session ID.
-    if (!results.some(r => r.id.endsWith(newResult.id.split('T')[1]))) {
-        setResults(prevResults => [newResult, ...prevResults]);
-    }
+    // Add the new result to the beginning of the existing results array.
+    setResults(prevResults => [newResult, ...prevResults]);
+    
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [score, total, week, passed, setResults]);
+  }, []);
 
   const handleRetry = () => {
     router.push(`/quiz?week=${week}`);
