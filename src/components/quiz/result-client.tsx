@@ -18,7 +18,7 @@ export function ResultClient() {
   const total = parseInt(searchParams.get('total') || '40', 10);
   const week = searchParams.get('week') || 'unknown';
 
-  const [results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
+  const [_results, setResults] = useLocalStorage<ScoreRecord[]>('k-word-mastery-results', []);
   
   const passed = useMemo(() => score >= 32, [score]);
   const percentage = useMemo(() => (total > 0 ? (score / total) * 100 : 0), [score, total]);
